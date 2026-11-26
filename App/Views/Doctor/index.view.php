@@ -3,11 +3,12 @@
 
 /** @var array<array{doctor: \App\Models\Doctor, user: \App\Models\User, clinic: \App\Models\Clinic, specializations: \App\Models\Specialization[]}> $doctors */
 /** @var \App\Models\Specialization[] $specializations */
+/** @var string[] $cities */
 /** @var \Framework\Support\LinkGenerator $link */
 ?>
 <h1>Nájdite lekára a objednajte sa</h1>
 
-<form class="search" action="#" role="search">
+<form class="search" id="doctor-search" action="#" role="search">
     <div class="field">
         <label for="meno">Meno lekára</label>
         <input type="search" id="meno" name="meno" placeholder="Napríklad Nováková">
@@ -25,32 +26,42 @@
         <label for="mesto">Mesto</label>
         <select id="mesto" name="mesto">
             <option value="">Všetky mestá</option>
-            <option>Žilina</option>
-            <option>Bratislava</option>
-            <option>Košice</option>
+            <?php foreach ($cities as $city) : ?>
+                <option><?= e($city) ?></option>
+            <?php endforeach ?>
         </select>
     </div>
-    <button type="button" class="btn btn-primary">Hľadať</button>
+    <button type="submit" class="btn btn-primary">Hľadať</button>
 </form>
 
 <div class="filters" role="group" aria-label="Doplnkové filtre">
     <label class="sr-only" for="dostupnost">Dostupnosť</label>
     <select id="dostupnost"><option>Dostupnosť: tento týždeň</option><option>Dostupnosť: budúci týždeň</option></select>
     <label class="sr-only" for="zoradenie">Zoradenie</label>
-    <select id="zoradenie"><option>Zoradiť: najbližší termín</option><option>Zoradiť: podľa mena</option></select>
+    <select id="zoradenie">
+        <option value="lastName">Zoradiť: podľa priezviska A – Z</option>
+        <option value="lastNameDesc">Zoradiť: podľa priezviska Z – A</option>
+        <option value="city">Zoradiť: podľa mesta</option>
+    </select>
     <label class="sr-only" for="volne">Voľné termíny</label>
     <select id="volne"><option>Len s voľným termínom</option><option>Všetci lekári</option></select>
 </div>
 
-<p class="results-count">Nájdených lekárov: <?= count($doctors) ?></p>
+<p class="results-count" id="results-count" aria-live="polite">Nájdených lekárov: <?= count($doctors) ?></p>
 
 <?php if (count($doctors) === 0) : ?>
     <p class="empty">Zatiaľ tu nie sú žiadni lekári.</p>
 <?php endif ?>
+<?php // správu zobrazí JavaScript, keď filtru nevyhovuje žiadny lekár ?>
+<p class="empty" id="no-results" hidden>Vyhľadávaniu nevyhovuje žiadny lekár. Skúste zmeniť filter.</p>
 
-<ul class="doctor-list">
+<ul class="doctor-list" id="doctor-list">
     <?php foreach ($doctors as $item) : ?>
-        <li>
+        <?php // údaje pre filtrovanie a triedenie v JavaScripte (public/js/modules/DoctorFilter.js) ?>
+        <li data-name="<?= e($item['user']->getFullName()) ?>"
+            data-last-name="<?= e($item['user']->getLastName()) ?>"
+            data-specializations="<?= implode(',', array_map(fn($s) => $s->getId(), $item['specializations'])) ?>"
+            data-city="<?= e($item['clinic']->getCity()) ?>">
             <article class="doctor" aria-labelledby="lekar-<?= $item['doctor']->getId() ?>">
                 <div class="doctor-info">
                     <span class="avatar" aria-hidden="true"><?= e($item['user']->getInitials()) ?></span>

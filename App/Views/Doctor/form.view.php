@@ -21,7 +21,7 @@
     </div>
 <?php endif ?>
 
-<form class="data-form" method="post" action="<?= $link->url('doctor.save') ?>">
+<form class="data-form" method="post" data-validate action="<?= $link->url('doctor.save') ?>">
     <input type="hidden" name="id" value="<?= $doctor->getId() ?>">
 
     <div class="form-row">
@@ -70,7 +70,7 @@
         </div>
     </div>
 
-    <fieldset class="field">
+    <fieldset class="field" id="specializations" data-min-checked="1" data-message="Vyberte aspoň jednu špecializáciu.">
         <legend>Špecializácie</legend>
         <div class="checkbox-list">
             <?php foreach ($specializations as $specialization) : ?>

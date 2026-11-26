@@ -17,7 +17,7 @@
     </div>
 <?php endif ?>
 
-<form class="data-form" method="post" action="<?= $link->url('specialization.save') ?>">
+<form class="data-form" method="post" data-validate action="<?= $link->url('specialization.save') ?>">
     <input type="hidden" name="id" value="<?= $specialization->getId() ?>">
 
     <div class="field">

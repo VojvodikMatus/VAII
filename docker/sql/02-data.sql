@@ -16,7 +16,7 @@ VALUES (1, 'Admin', 'Systému', 'admin@meditermin.sk', NULL,
 INSERT INTO `clinics` (`id`, `name`, `street`, `city`, `postal_code`, `country`)
 VALUES (1, 'Poliklinika Centrum', 'Hlavná 12', 'Žilina', '010 01', 'Slovensko'),
        (2, 'Kardiocentrum Sever', 'Národná 5', 'Žilina', '010 01', 'Slovensko'),
-       (3, 'Ambulancia Zdravá koža', 'Mostná 8', 'Žilina', '010 01', 'Slovensko');
+       (3, 'Ambulancia Zdravá koža', 'Obchodná 15', 'Bratislava', '811 06', 'Slovensko');
 
 INSERT INTO `doctors` (`id`, `user_id`, `clinic_id`, `bio`, `appointment_length`)
 VALUES (1, 2, 1, 'Všeobecná lekárka pre dospelých s 15-ročnou praxou.', 20),

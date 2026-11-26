@@ -11,7 +11,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= App\Configuration::APP_NAME ?></title>
     <link rel="stylesheet" href="<?= $link->asset('css/style.css') ?>">
-    <script src="<?= $link->asset('js/script.js') ?>" defer></script>
+    <script type="module" src="<?= $link->asset('js/script.js') ?>"></script>
 </head>
 <body>
 <header class="site-header">

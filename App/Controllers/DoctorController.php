@@ -46,7 +46,11 @@ class DoctorController extends BaseController
         // Do výberu vo vyhľadávaní dávame len aktívne špecializácie
         $specializations = Specialization::getAll('`is_active` = ?', [1], '`name` asc');
 
-        return $this->html(compact('doctors', 'specializations'));
+        // Mestá do výberu vo vyhľadávaní – každé len raz, abecedne
+        $cities = array_unique(array_map(fn(Clinic $clinic) => $clinic->getCity(), Clinic::getAll()));
+        sort($cities);
+
+        return $this->html(compact('doctors', 'specializations', 'cities'));
     }
 
     /**

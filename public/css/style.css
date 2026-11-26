@@ -175,6 +175,12 @@ fieldset.field legend { margin-bottom: .35rem; padding: 0; font-size: .85rem; fo
 .checkbox-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: .4rem 1rem; }
 .checkbox-list label { margin: 0; font-size: 1rem; font-weight: 400; }
 
+/* kontrola formulárov v JavaScripte (úloha 8) */
+[hidden] { display: none !important; } /* atribút hidden nastavený v JS musí mať prednosť pred display z iných pravidiel */
+.field-error { margin: .3rem 0 0; color: #a12a2a; font-size: .85rem; font-weight: 600; }
+.field .invalid { border-color: #a12a2a; background: #fdf3f3; }
+.field .invalid:focus { outline: 2px solid #a12a2a; outline-offset: 1px; }
+
 /* profil lekára */
 .back-link { margin: 0 0 1rem; }
 .muted { color: var(--muted); font-size: .9rem; }
