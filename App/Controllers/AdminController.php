@@ -1,44 +1,45 @@
 <?php
+// Administrácia – prehľad pre administrátora – vytvorené s pomocou AI (Claude), upravené autorom
 
 namespace App\Controllers;
 
-use Framework\Core\BaseController;
+use App\Core\SecuredController;
+use App\Models\Appointment;
+use App\Models\Doctor;
+use App\Models\Specialization;
+use App\Models\User;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
 
-/**
- * Class AdminController
- *
- * This controller manages admin-related actions within the application.It extends the base controller functionality
- * provided by BaseController.
- *
- * @package App\Controllers
- */
-class AdminController extends BaseController
+class AdminController extends SecuredController
 {
     /**
-     * Authorizes actions in this controller.
-     *
-     * This method checks if the user is logged in, allowing or denying access to specific actions based
-     * on the authentication state.
-     *
-     * @param string $action The name of the action to authorize.
-     * @return bool Returns true if the user is logged in; false otherwise.
+     * Celá administrácia je len pre administrátora.
      */
     public function authorize(Request $request, string $action): bool
     {
-        return $this->user->isLoggedIn();
+        return match ($action) {
+            'index' => $this->hasRole($request, User::ROLE_ADMIN),
+            default => false,
+        };
     }
 
     /**
-     * Displays the index page of the admin panel.
-     *
-     * This action requires authorization. It returns an HTML response for the admin dashboard or main page.
-     *
-     * @return Response Returns a response object containing the rendered HTML.
+     * Prehľad s počtami záznamov a odkazmi na správu.
      */
     public function index(Request $request): Response
     {
-        return $this->html();
+        $counts = [
+            'doctors' => Doctor::getCount(),
+            'patients' => User::getCount('`role` = ?', [User::ROLE_PATIENT]),
+            'specializations' => Specialization::getCount(),
+            'appointments' => Appointment::getCount('`status` = ?', [Appointment::STATUS_SCHEDULED]),
+        ];
+
+        $session = $this->app->getSession();
+        $flash = $session->get('flash');
+        $session->remove('flash');
+
+        return $this->html(compact('counts', 'flash'));
     }
 }

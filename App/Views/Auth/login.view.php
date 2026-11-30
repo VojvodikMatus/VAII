@@ -1,40 +1,32 @@
 <?php
+// Prihlasovací formulár – vytvorené s pomocou AI (Claude)
 
-/** @var string|null $message */
+/** @var string $email naposledy zadaný e-mail (pri chybe ho netreba písať znova) */
+/** @var string|null $message chybové hlásenie */
 /** @var \Framework\Support\LinkGenerator $link */
-/** @var \Framework\Support\View $view */
-
-$view->setLayout('auth');
 ?>
+<div class="auth-box">
+    <h1>Prihlásenie</h1>
 
-<div class="container">
-    <div class="row">
-        <div class="col-sm-9 col-md-7 col-lg-5 mx-auto">
-            <div class="card card-signin my-5">
-                <div class="card-body">
-                    <h5 class="card-title text-center">Username</h5>
-                    <div class="text-center text-danger mb-3">
-                        <?= e($message ?? null) ?>
-                    </div>
-                    <form class="form-signin" method="post" action="<?= $link->url("login") ?>">
-                        <div class="form-label-group mb-3">
-                            <label for="username" class="form-label">Username</label>
-                            <input name="username" type="text" id="username" class="form-control" placeholder="Username"
-                                   required autofocus>
-                        </div>
+    <?php if ($message !== null) : ?>
+        <p class="flash flash-error" role="alert"><?= e($message) ?></p>
+    <?php endif ?>
 
-                        <div class="form-label-group mb-3">
-                            <label for="password" class="form-label">Password</label>
-                            <input name="password" type="password" id="password" class="form-control"
-                                   placeholder="Password" required>
-                        </div>
-                        <div class="text-center">
-                            <button class="btn btn-primary" type="submit" name="submit">Log in
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
+    <form class="data-form" method="post" data-validate action="<?= $link->url('auth.login') ?>">
+        <div class="field">
+            <label for="email">E-mail</label>
+            <input type="email" id="email" name="email" maxlength="100" required autocomplete="username"
+                   value="<?= e($email) ?>" <?= $email === '' ? 'autofocus' : '' ?>>
         </div>
-    </div>
+        <div class="field">
+            <label for="password">Heslo</label>
+            <input type="password" id="password" name="password" required autocomplete="current-password"
+                <?= $email !== '' ? 'autofocus' : '' ?>>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Prihlásiť sa</button>
+        </div>
+    </form>
+
+    <p class="auth-switch">Ešte nemáte účet? <a href="<?= $link->url('auth.register') ?>">Zaregistrujte sa</a>.</p>
 </div>

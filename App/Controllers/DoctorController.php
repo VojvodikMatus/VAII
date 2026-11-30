@@ -3,7 +3,9 @@
 
 namespace App\Controllers;
 
+use App\Core\SecuredController;
 use App\Helpers\DoctorSchedule;
+use App\Helpers\UserValidator;
 use App\Models\Appointment;
 use App\Models\Clinic;
 use App\Models\Doctor;
@@ -12,26 +14,25 @@ use App\Models\Specialization;
 use App\Models\User;
 use App\Models\WorkingHour;
 use Exception;
-use Framework\Core\BaseController;
 use Framework\DB\Connection;
 use Framework\Http\HttpException;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
 
-class DoctorController extends BaseController
+class DoctorController extends SecuredController
 {
     /** Na koľko týždňov dopredu sa dajú prezerať voľné termíny. */
     private const MAX_WEEKS = 12;
 
     /**
-     * Zoznam lekárov a profil sú verejné. Správa lekárov (manage, add, edit, save, delete) bude neskôr len pre administrátora,
-     * prihlasovanie však zatiaľ nie je. Prípad default zakáže každú novú akciu, kým nedostane vlastné pravidlo.
+     * Zoznam lekárov a profil sú verejné, správa lekárov len pre administrátora.
+     * Prípad default zakáže každú novú akciu, kým nedostane vlastné pravidlo.
      */
     public function authorize(Request $request, string $action): bool
     {
         return match ($action) {
             'index', 'show' => true,
-            'manage', 'add', 'edit', 'save', 'delete' => true,
+            'manage', 'add', 'edit', 'save', 'delete' => $this->hasRole($request, User::ROLE_ADMIN),
             default => false,
         };
     }
@@ -138,7 +139,7 @@ class DoctorController extends BaseController
         $doctorUser->setEmail(trim((string)$request->post('email')));
         $phone = trim((string)$request->post('phone'));
         $doctorUser->setPhone($phone === '' ? null : $phone);
-        $doctorUser->setRole('doctor');
+        $doctorUser->setRole(User::ROLE_DOCTOR);
 
         // Údaje lekára sú v tabuľke doctors
         $doctor->setClinicId((int)$request->post('clinicId'));
@@ -287,26 +288,9 @@ class DoctorController extends BaseController
      */
     private function validate(Doctor $doctor, User $doctorUser, array $specializationIds, string $password): array
     {
-        $errors = [];
-
-        if ($doctorUser->getFirstName() === '' || $doctorUser->getLastName() === '') {
-            $errors[] = 'Meno aj priezvisko sú povinné.';
-        } elseif (mb_strlen($doctorUser->getFirstName()) > 50 || mb_strlen($doctorUser->getLastName()) > 50) {
-            $errors[] = 'Meno aj priezvisko môžu mať najviac 50 znakov.';
-        }
-
-        if (filter_var($doctorUser->getEmail(), FILTER_VALIDATE_EMAIL) === false) {
-            $errors[] = 'Zadajte platný e-mail.';
-        } elseif (User::getCount('`email` = ? AND `id` <> ?', [$doctorUser->getEmail(), $doctorUser->getId() ?? 0]) > 0) {
-            // V databáze je na e-maile UNIQUE kľúč – bez tejto kontroly by save() skončil výnimkou
-            $errors[] = 'Používateľ s týmto e-mailom už existuje.';
-        }
-
-        if ($doctorUser->getId() === null && $password === '') {
-            $errors[] = 'Heslo je pri novom lekárovi povinné.';
-        } elseif ($password !== '' && mb_strlen($password) < 8) {
-            $errors[] = 'Heslo musí mať aspoň 8 znakov.';
-        }
+        // meno, e-mail, telefón a heslo kontroluje spoločná trieda (rovnako ako pri registrácii pacienta);
+        // heslo je povinné len pri novom lekárovi
+        $errors = UserValidator::validate($doctorUser, $password, $doctorUser->getId() === null);
 
         if (Clinic::getOne($doctor->getClinicId()) === null) {
             $errors[] = 'Vyberte kliniku.';

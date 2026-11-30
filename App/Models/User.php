@@ -2,10 +2,26 @@
 
 namespace App\Models;
 
+use Framework\Core\IIdentity;
 use Framework\Core\Model;
 
-class User extends Model
+/**
+ * Používateľ aplikácie. Implementuje IIdentity, aby ho framework mohol po prihlásení uložiť do session ako identitu
+ * (postup podľa wiki frameworku, kapitola 25 – Autentifikácia; doplnené s pomocou AI (Claude)).
+ */
+class User extends Model implements IIdentity
 {
+    public const ROLE_PATIENT = 'patient';
+    public const ROLE_DOCTOR = 'doctor';
+    public const ROLE_ADMIN = 'admin';
+
+    /** Názvy rolí na zobrazenie */
+    public const ROLE_LABELS = [
+        self::ROLE_PATIENT => 'pacient',
+        self::ROLE_DOCTOR => 'lekár',
+        self::ROLE_ADMIN => 'administrátor',
+    ];
+
     protected ?int $id = null;
     protected ?string $firstName = null;
     protected ?string $lastName = null;
@@ -105,6 +121,14 @@ class User extends Model
     public function getFullName(): ?string
     {
         return trim($this->firstName . ' ' . $this->lastName);
+    }
+
+    /**
+     * Meno prihláseného používateľa – metóda vyžadovaná rozhraním IIdentity (framework ju volá cez $user->getName()).
+     */
+    public function getName(): string
+    {
+        return $this->getFullName();
     }
 
     /**

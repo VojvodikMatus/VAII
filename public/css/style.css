@@ -181,6 +181,19 @@ fieldset.field legend { margin-bottom: .35rem; padding: 0; font-size: .85rem; fo
 .field .invalid { border-color: #a12a2a; background: #fdf3f3; }
 .field .invalid:focus { outline: 2px solid #a12a2a; outline-offset: 1px; }
 
+/* prihlásenie, registrácia, moje termíny, administrácia (úloha 9) */
+.nav-auth { align-items: center; }
+.nav-auth form { margin: 0; }
+.nav-user { font-size: .9rem; font-weight: 600; }
+.auth-box { max-width: 32rem; margin: 0 auto; }
+.auth-box .data-form { max-width: none; }
+.auth-switch { margin-top: 1rem; }
+main h2 { margin: 1.5rem 0 .75rem; font-size: 1.15rem; }
+.stat-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.stat-list li { padding: 1.25rem; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); }
+.stat-number { display: block; font-size: 2rem; font-weight: 700; color: var(--teal-dark); }
+.stat-list a { display: block; margin-top: .5rem; }
+
 /* profil lekára */
 .back-link { margin: 0 0 1rem; }
 .muted { color: var(--muted); font-size: .9rem; }

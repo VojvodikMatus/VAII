@@ -84,6 +84,27 @@ Implementované stránky:
 - Správa špecializácií (CRUD) – `http://localhost/?c=specialization` (SpecializationController)
 - Profil lekára s voľnými termínmi – `http://localhost/?c=doctor&a=show&id=1`
 - Správa lekárov (CRUD so špecializáciami, vzťah M:N) – `http://localhost/?c=doctor&a=manage`
+- Prihlásenie a registrácia pacienta – `http://localhost/?c=auth&a=login`, `http://localhost/?c=auth&a=register`
+- Moje termíny (pacient a lekár, zrušenie vlastného termínu) – `http://localhost/?c=appointment`
+- Administrácia – `http://localhost/?c=admin`
+
+## Testovacie účty
+
+Všetky testovacie účty majú heslo **`heslo123`** (v databáze je uložený len jeho hash).
+
+| Rola | E-mail | Čo môže |
+|---|---|---|
+| administrátor | `admin@meditermin.sk` | administrácia, správa lekárov a špecializácií |
+| lekár | `novakova@meditermin.sk` | moje termíny (termíny u lekára), zrušenie termínu u seba |
+| lekár | `kovac@meditermin.sk`, `horvathova@meditermin.sk` | to isté ako lekár vyššie |
+| pacient | `pacient@meditermin.sk` | moje termíny, zrušenie vlastného termínu |
+| pacient | `pacient2@meditermin.sk` | druhý pacient – na overenie, že cudzí termín zrušiť nemožno |
+
+Neprihlásený návštevník vidí zoznam lekárov a profil lekára a môže sa zaregistrovať (nový účet má rolu pacient).
+Prístup sa kontroluje na serveri v metóde `authorize()` každého kontroléra – neprihláseného presmeruje na prihlásenie,
+prihlásený bez oprávnenia dostane chybu 403, a to aj pri priamom zadaní URL adresy.
+
+Ukážkové dáta vrátane testovacích účtov sú v `docker/sql/02-data.sql` (štruktúra databázy v `docker/sql/01-database.sql`).
 
 Databáza sa vytvorí zo skriptov v `docker/sql` pri prvom spustení kontajnera.
 Po zmene SQL skriptov treba kontajnery zmazať (`docker compose down`) a spustiť znova.

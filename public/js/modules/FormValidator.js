@@ -87,6 +87,10 @@ export class FormValidator {
         if (field.maxLength > 0 && value.length > field.maxLength) {
             return `Pole „${label}“ môže mať najviac ${field.maxLength} znakov.`;
         }
+        // data-match="password": hodnota sa musí zhodovať s iným políčkom (napr. zopakované heslo)
+        if (field.dataset.match && value !== this.#form.elements[field.dataset.match].value.trim()) {
+            return field.dataset.message ?? `Pole „${label}“ sa nezhoduje.`;
+        }
         if (field.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
             return 'Zadajte platný e-mail, napr. meno@domena.sk.';
         }

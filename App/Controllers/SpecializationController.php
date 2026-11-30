@@ -3,23 +3,23 @@
 
 namespace App\Controllers;
 
+use App\Core\SecuredController;
 use App\Models\Specialization;
-use Framework\Core\BaseController;
+use App\Models\User;
 use Framework\Http\HttpException;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
 
-class SpecializationController extends BaseController
+class SpecializationController extends SecuredController
 {
     /**
-     * Povolené akcie. Prihlasovanie zatiaľ nie je, preto sú dostupné všetkým;
-     * neskôr sa sem doplní podmienka, že ich môže vykonať len administrátor.
+     * Správa špecializácií je len pre administrátora.
      * Prípad default zakáže každú novú akciu, kým nedostane vlastné pravidlo.
      */
     public function authorize(Request $request, string $action): bool
     {
         return match ($action) {
-            'index', 'add', 'edit', 'save', 'delete' => true,
+            'index', 'add', 'edit', 'save', 'delete' => $this->hasRole($request, User::ROLE_ADMIN),
             default => false,
         };
     }

@@ -3,6 +3,10 @@
 /** @var string $contentHTML */
 /** @var \Framework\Auth\AppUser $user */
 /** @var \Framework\Support\LinkGenerator $link */
+
+// Rola prihláseného používateľa (null = neprihlásený). Menu podľa roly je len pre pohodlie –
+// skutočnú kontrolu prístupu robí metóda authorize() v kontroléroch (wiki, kapitola 26).
+$role = $user->isLoggedIn() ? $user->getRole() : null;
 ?>
 <!DOCTYPE html>
 <html lang="sk">
@@ -22,14 +26,26 @@
         <nav class="site-nav" aria-label="Hlavná navigácia">
             <ul>
                 <li><a href="<?= $link->url('doctor.index') ?>">Lekári</a></li>
-                <li><a href="#">Moje termíny</a></li>
-                <li><a href="#">Profil</a></li>
-                <li><a href="<?= $link->url('doctor.manage') ?>">Správa lekárov</a></li>
-                <li><a href="<?= $link->url('specialization.index') ?>">Špecializácie</a></li>
+                <?php if ($role === \App\Models\User::ROLE_PATIENT || $role === \App\Models\User::ROLE_DOCTOR) : ?>
+                    <li><a href="<?= $link->url('appointment.index') ?>">Moje termíny</a></li>
+                <?php endif ?>
+                <?php if ($role === \App\Models\User::ROLE_ADMIN) : ?>
+                    <li><a href="<?= $link->url('admin.index') ?>">Administrácia</a></li>
+                    <li><a href="<?= $link->url('doctor.manage') ?>">Správa lekárov</a></li>
+                    <li><a href="<?= $link->url('specialization.index') ?>">Špecializácie</a></li>
+                <?php endif ?>
             </ul>
             <div class="nav-auth">
-                <a class="btn" href="#">Prihlásiť sa</a>
-                <a class="btn btn-primary" href="#">Registrovať sa</a>
+                <?php if ($user->isLoggedIn()) : ?>
+                    <span class="nav-user"><?= e($user->getName()) ?> <span class="muted">(<?= \App\Models\User::ROLE_LABELS[$role] ?>)</span></span>
+                    <?php // odhlásenie cez POST formulár – obyčajný odkaz (GET) by mohol spustiť ktokoľvek, napr. cez obrázok na inej stránke ?>
+                    <form method="post" action="<?= $link->url('auth.logout') ?>">
+                        <button type="submit" class="btn">Odhlásiť sa</button>
+                    </form>
+                <?php else : ?>
+                    <a class="btn" href="<?= $link->url('auth.login') ?>">Prihlásiť sa</a>
+                    <a class="btn btn-primary" href="<?= $link->url('auth.register') ?>">Registrovať sa</a>
+                <?php endif ?>
             </div>
         </nav>
     </div>
